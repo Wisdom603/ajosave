@@ -2,9 +2,7 @@ const nextJest = require("next/jest");
 const createJestConfig = nextJest({ dir: "./" });
 
 /** @type {import('jest').Config} */
-const config = {
-  setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
-  testEnvironment: "jest-environment-jsdom",
+const baseConfig = {
   moduleNameMapper: { "^@/(.*)$": "<rootDir>/src/$1" },
   testPathIgnorePatterns: ["<rootDir>/node_modules/", "<rootDir>/.next/"],
   collectCoverageFrom: [
@@ -24,6 +22,27 @@ const config = {
       statements: 70,
     },
   },
+};
+
+/** @type {import('jest').Config} */
+const config = {
+  projects: [
+    {
+      displayName: "unit",
+      setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
+      testEnvironment: "jest-environment-jsdom",
+      testMatch: ["**/__tests__/**/*.test.ts?(x)", "**/?(*.)+(spec|test).ts?(x)"],
+      testPathIgnorePatterns: ["<rootDir>/node_modules/", "<rootDir>/.next/", "**/__tests__/integration/**"],
+      ...baseConfig,
+    },
+    {
+      displayName: "api",
+      setupFilesAfterEnv: ["<rootDir>/jest.setup.api.ts"],
+      testEnvironment: "node",
+      testMatch: ["**/__tests__/integration/**/*.test.ts"],
+      ...baseConfig,
+    },
+  ],
 };
 
 module.exports = createJestConfig(config);
